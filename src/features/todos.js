@@ -4,10 +4,20 @@ export const todoSlice = createSlice({
   name: "todo",
   initialState: { value: [] },
   reducers: {
-    add: (state, action) => {                   
+    add: (state, action) => {
       state.value.push(action.payload);
+    },
+    remove: (state, action) => {
+      state.value = state.value.filter((todo) => todo.id !== action.payload);
+    },
+    update: (state, action) => {
+      const { id, text } = action.payload;
+      const todo = state.value.find((el) => el.id === id);
+      if (todo) {
+        todo.text = text;
+      }
     },
   },
 });
-export const { add } = todoSlice.actions;
+export const { add, remove, update } = todoSlice.actions;
 export default todoSlice.reducer;
