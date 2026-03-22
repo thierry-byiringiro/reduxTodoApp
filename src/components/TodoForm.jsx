@@ -1,8 +1,22 @@
+import { useDispatch } from "react-redux";
 import { Form } from "react-router-dom";
-
+import { add } from "../features/todos";
 function TodoForm() {
+  const dispatch = useDispatch();
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const text = formData.get("task");
+
+    const todo = {
+      id: crypto.randomUUID(),
+      text: text,
+    };
+    dispatch(add(todo));
+  }
   return (
-    <Form method="post" className="flex space-x-3">
+    <form method="post" onSubmit={handleSubmit} className="flex space-x-3">
       <input
         type="text"
         placeholder="e.g: Make a coffee"
@@ -16,7 +30,7 @@ function TodoForm() {
         value="Add"
         className="flex items-center justify-center rounded-md w-20 bg-blue-950 text-[#E1D9D1] font-semibold hover:opacity-90 transition"
       />
-    </Form>
+    </form>
   );
 }
 
