@@ -1,33 +1,44 @@
 import { useState } from "react";
-import { redirect, useLoaderData } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { redirect, useLoaderData, useNavigate } from "react-router-dom";
 import { Form } from "react-router-dom";
+import { update } from "../features/todos";
 
 export function loader({ params }) {
   return params.id;
 }
-
-export async function action({ request,params }) {
-    const formData = await request.formData();
-    const newTodo = formData.get("task");
-    const currentTodos = JSON.parse(localStorage.getItem("task") || "[]");
-    const updateTodos = currentTodos.map(todo => todo.id === params.id  ? {...todo, text : newTodo } : todo);
-    localStorage.setItem("task",JSON.stringify(updateTodos));
-    return redirect("/");
-}
 function Update() {
   const data = useLoaderData();
-  const currentTodos = JSON.parse(localStorage.getItem("task") || "[]");
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const currentTodos = useSelector((state) => state.todo.value);
   const getDesiredTodo = currentTodos.find((el) => el.id === data);
-  const [text,setText] = useState(getDesiredTodo?.text || "");
+  const [text, setText] = useState(getDesiredTodo?.text || "");
+  function handleUpdate(e) {
+    e.preventDefault(); 
+    const formData = new FormData(e.target);
+    const newTodo = formData.get("task");
+    dispatch(
+      update({
+        id: data,
+        text: newTodo,
+      }),
+    );
+    navigate("/");
+  }
   return (
     <>
-      <Form method="post" className="flex space-x-3 mt-10">
+      <form
+        method="post"
+        onSubmit={handleUpdate}
+        className="flex space-x-3 mt-10 p-2"
+      >
         <input
           type="text"
           name="task"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="h-10 rounded-md border w-full px-3 outline-none focus:ring-1"
+          className="h-10 rounded-md border-2 w-full px-3 outline-none focus:ring-1"
         />
 
         <input
@@ -35,7 +46,7 @@ function Update() {
           value="Update"
           className="flex items-center justify-center rounded-md p-2 w-20 bg-blue-950 text-[#E1D9D1] font-semibold hover:opacity-90 transition"
         />
-      </Form>
+      </form>
     </>
   );
 }
