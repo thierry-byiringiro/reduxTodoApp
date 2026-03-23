@@ -17,7 +17,13 @@ export const todoSlice = createSlice({
         todo.text = text;
       }
     },
+    handleCompleted : (state, action) => {
+      const todo = state.value.find(el => el.id === action.payload);
+      if(todo){
+        todo.completed = !todo.completed;
+      }
+    }
   },
 });
-export const { add, remove, update } = todoSlice.actions;
+export const { add, remove, update,handleCompleted } = todoSlice.actions;
 export default todoSlice.reducer;
