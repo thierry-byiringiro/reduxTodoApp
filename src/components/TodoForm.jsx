@@ -12,6 +12,7 @@ function TodoForm() {
     const todo = {
       id: crypto.randomUUID(),
       text: text,
+      completed : true,
     };
     dispatch(add(todo));
   }
